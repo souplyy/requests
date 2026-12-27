@@ -88,6 +88,8 @@ def _urllib3_request_context(
     client_cert: tuple[str, str] | str | None,
     poolmanager: PoolManager,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    if isinstance(verify, os.PathLike):
+        verify = os.fspath(verify)
     host_params: dict[str, Any] = {}
     pool_kwargs: dict[str, Any] = {}
     parsed_request_url = urlparse(request.url)
@@ -318,6 +320,8 @@ class HTTPAdapter(BaseAdapter):
             to a CA bundle to use
         :param cert: The SSL certificate to verify.
         """
+        if isinstance(verify, os.PathLike):
+            verify = os.fspath(verify)
         if url.lower().startswith("https") and verify:
             cert_loc = None
 
