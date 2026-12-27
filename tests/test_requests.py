@@ -2646,6 +2646,19 @@ def test_json_encodes_as_bytes():
     assert isinstance(p.body, bytes)
 
 
+@pytest.mark.parametrize(
+    "zone_id",
+    ("53", "en1"),
+)
+def test_prepare_url_preserves_ipv6_zone_id(zone_id):
+    host = f"fe80::be0f:a7ff:fe00:2929%25{zone_id}"
+    p = PreparedRequest()
+
+    p.prepare(method="GET", url=f"http://[{host}]/")
+
+    assert p.url == f"http://[{host}]/"
+
+
 def test_requests_are_updated_each_time(httpbin):
     session = RedirectSession([303, 307])
     prep = requests.Request("POST", httpbin("post")).prepare()

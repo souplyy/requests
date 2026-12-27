@@ -534,6 +534,12 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         elif host.startswith(("*", ".")):
             raise InvalidURL("URL has an invalid label.")
 
+        # urllib3 normalizes the percent-encoded zone-id delimiter in
+        # bracketed IPv6 literals. Restore it before reconstruction so a
+        # multi-character zone id is not mistaken for a percent escape.
+        if host.startswith("[") and "%" in host:
+            host = host.replace("%", "%25")
+
         # Carefully reconstruct the network location
         netloc = auth or ""
         if netloc:
