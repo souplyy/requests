@@ -2482,6 +2482,25 @@ class TestCaseInsensitiveDict:
 class TestMorselToCookieExpires:
     """Tests for morsel_to_cookie when morsel contains expires."""
 
+    @pytest.mark.parametrize(
+        "expires",
+        (
+            "Thu, 01 Jan 1970 00:00:00 GMT",
+            "Thu, 01-Jan-1970 00:00:00 GMT",
+            "Thursday, 01-Jan-70 00:00:00 GMT",
+            "Thu Jan  1 00:00:00 1970",
+        ),
+    )
+    def test_morsel_to_cookie_accepts_http_date_formats(self, expires):
+        from http.cookies import SimpleCookie
+
+        simple_cookie = SimpleCookie()
+        simple_cookie.load("cookie=value")
+        simple_cookie["cookie"]["expires"] = expires
+        cookie = morsel_to_cookie(simple_cookie["cookie"])
+
+        assert cookie.expires == 0
+
     def test_expires_valid_str(self):
         """Test case where we convert expires from string time."""
 

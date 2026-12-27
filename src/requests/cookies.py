@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from .models import PreparedRequest
 
 import threading
+from email.utils import parsedate_to_datetime
 
 
 class MockRequest:
@@ -538,8 +539,10 @@ def morsel_to_cookie(morsel: Morsel[Any]) -> Cookie:
         except ValueError:
             raise TypeError(f"max-age: {morsel['max-age']} must be integer")
     elif morsel["expires"]:
-        time_template = "%a, %d-%b-%Y %H:%M:%S GMT"
-        expires = calendar.timegm(time.strptime(morsel["expires"], time_template))
+        if not isinstance(morsel["expires"], str):
+            raise TypeError(f"expires: {morsel['expires']} must be a string")
+        parsed_expires = parsedate_to_datetime(morsel["expires"])
+        expires = calendar.timegm(parsed_expires.utctimetuple())
     return create_cookie(
         comment=morsel["comment"],
         comment_url=bool(morsel["comment"]),
