@@ -815,6 +815,29 @@ class TestRequests:
             r = requests.get(url, auth=auth)
             assert '"auth"' in r.request.headers["Authorization"]
 
+    @pytest.mark.parametrize(
+        ("qop", "expected"),
+        (
+            ("auth", True),
+            ("auth-int,auth", True),
+            ("auth-int, auth", True),
+            ("auth, auth-int", True),
+            ("auth-int", False),
+        ),
+    )
+    def test_digest_qop_options_allow_whitespace(self, qop, expected):
+        auth = HTTPDigestAuth("user", "pass")
+        auth.init_per_thread_state()
+        auth._thread_local.chal = {
+            "realm": "demo",
+            "nonce": "nonce",
+            "qop": qop,
+        }
+
+        header = auth.build_digest_header("GET", "https://example.test/private")
+
+        assert (header is not None) is expected
+
     def test_POSTBIN_GET_POST_FILES(self, httpbin):
         url = httpbin("post")
         requests.post(url).raise_for_status()
