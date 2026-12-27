@@ -235,6 +235,46 @@ def test_digestauth_401_only_sent_once():
         close_server.set()
 
 
+@pytest.mark.parametrize(
+    'challenge',
+    (
+        b'Basic realm="my-digest-service"',
+        b'Digest nonce="6bf5d6e4da1ce66918800195d6b9130d"',
+    ),
+)
+def test_digestauth_ignores_non_digest_and_incomplete_challenges(challenge):
+    """Digest auth neither mistakes another scheme's parameters for a Digest
+    challenge nor retries when the Digest challenge lacks required fields.
+    """
+    text_401 = (
+        b'HTTP/1.1 401 UNAUTHORIZED\r\n'
+        b'Content-Length: 0\r\n'
+        b'WWW-Authenticate: ' + challenge + b'\r\n\r\n'
+    )
+
+    auth = requests.auth.HTTPDigestAuth('user', 'pass')
+
+    def response_handler(sock):
+        request_content = consume_socket_content(sock, timeout=0.5)
+        assert request_content.startswith(b'GET / HTTP/1.1')
+        sock.send(text_401)
+
+        request_content = consume_socket_content(sock, timeout=0.5)
+        assert request_content == b''
+
+        return request_content
+
+    close_server = threading.Event()
+    server = Server(response_handler, wait_to_close_event=close_server)
+
+    with server as (host, port):
+        url = f'http://{host}:{port}/'
+        r = requests.get(url, auth=auth)
+        assert r.status_code == 401
+        assert len(r.history) == 0
+        close_server.set()
+
+
 def test_digestauth_only_on_4xx():
     """Ensure we only send digestauth on 4xx challenges.
 
