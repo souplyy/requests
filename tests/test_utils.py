@@ -697,6 +697,21 @@ def test_iter_slices(value, length):
             ],
         ),
         ("", []),
+        (
+            '<https://a/b>; rel="next"; title="x=y"; type="t"',
+            [
+                {
+                    "url": "https://a/b",
+                    "rel": "next",
+                    "title": "x=y",
+                    "type": "t",
+                }
+            ],
+        ),
+        (
+            '<https://a/b>; title="a;b"; rel=next',
+            [{"url": "https://a/b", "title": "a;b", "rel": "next"}],
+        ),
     ),
 )
 def test_parse_header_links(value, expected):
