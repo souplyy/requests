@@ -296,6 +296,9 @@ class TestIsValidCIDR:
     def test_valid(self):
         assert is_valid_cidr("192.168.1.0/24")
 
+    def test_zero_prefix_is_valid(self):
+        assert is_valid_cidr("0.0.0.0/0")
+
     @pytest.mark.parametrize(
         "value",
         (
