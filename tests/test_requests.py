@@ -1421,6 +1421,18 @@ class TestRequests:
         cookie = jar.get(key, domain=domain1)
         assert cookie == value
 
+    def test_cookie_multiple_domains(self):
+        same = requests.cookies.RequestsCookieJar()
+        same.set("a", "1", domain="example.com")
+        same.set("b", "2", domain="example.com")
+
+        different = requests.cookies.RequestsCookieJar()
+        different.set("a", "1", domain="example.com")
+        different.set("b", "2", domain="other.com")
+
+        assert not same.multiple_domains()
+        assert different.multiple_domains()
+
     def test_cookie_duplicate_names_raises_cookie_conflict_error(self):
         key = "some_cookie"
         value = "some_value"
