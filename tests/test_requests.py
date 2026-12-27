@@ -147,6 +147,11 @@ class TestRequests:
 
         assert request.path_url == "/get/test%20case"
 
+    def test_prepare_url_preserves_zero_port(self):
+        request = requests.Request("GET", "http://example.com:0/x").prepare()
+
+        assert request.url == "http://example.com:0/x"
+
     @pytest.mark.parametrize(
         "url, expected",
         (
