@@ -762,6 +762,22 @@ class TestRequests:
             r = s.get(url)
             assert r.status_code == 200
 
+    def test_digest_header_preserves_path_parameters(self):
+        auth = HTTPDigestAuth("user", "pass")
+        auth.init_per_thread_state()
+        auth._thread_local.chal = {
+            "realm": "test-realm",
+            "nonce": "test-nonce",
+            "qop": "auth",
+            "algorithm": "MD5",
+        }
+
+        header = auth.build_digest_header(
+            "PUT", "http://example.com/resource/first;second?fmt=json"
+        )
+
+        assert 'uri="/resource/first;second?fmt=json"' in header
+
     def test_DIGEST_AUTH_RETURNS_COOKIE(self, httpbin):
         for authtype in self.digest_auth_algo:
             url = httpbin("digest-auth", "auth", "user", "pass", authtype)
