@@ -847,6 +847,7 @@ class Session(SessionRedirectMixin):
             no_proxy = proxies.get("no_proxy") if proxies is not None else None
             env_proxies = get_environ_proxies(url, no_proxy=no_proxy)
             if proxies is not None:
+                proxies = proxies.copy()
                 for k, v in env_proxies.items():
                     proxies.setdefault(k, v)
 

@@ -1023,6 +1023,23 @@ class TestRequests:
             )
         assert settings["verify"] == expected
 
+    def test_environment_proxies_do_not_mutate_request_proxies(self, httpbin):
+        s = requests.Session()
+        request_proxies = {"dummy": "http://explicit-proxy.invalid"}
+        env = {"HTTP_PROXY": "http://environment-proxy.invalid"}
+        with mock.patch.dict("os.environ", env, clear=True):
+            settings = s.merge_environment_settings(
+                url=httpbin("get"),
+                proxies=request_proxies,
+                stream=False,
+                verify=True,
+                cert=None,
+            )
+
+        assert request_proxies == {"dummy": "http://explicit-proxy.invalid"}
+        assert settings["proxies"]["dummy"] == "http://explicit-proxy.invalid"
+        assert settings["proxies"]["http"] == "http://environment-proxy.invalid"
+
     def test_http_with_certificate(self, httpbin):
         r = requests.get(httpbin(), cert=".")
         assert r.status_code == 200
