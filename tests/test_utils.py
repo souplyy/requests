@@ -3,6 +3,7 @@ import filecmp
 import os
 import tarfile
 import zipfile
+from array import array
 from collections import deque
 from io import BytesIO
 from types import SimpleNamespace
@@ -148,6 +149,18 @@ class TestSuperLen:
             length = super_len(f)
             file_data = f.read()
         assert length == len(file_data)
+
+    def test_super_len_with_typed_memoryview(self):
+        body = memoryview(b"abcdefgh").cast("I")
+
+        assert len(body) == 2
+        assert super_len(body) == 8
+
+    def test_super_len_with_array(self):
+        body = array("I", [1, 2])
+
+        assert len(body) == 2
+        assert super_len(body) == memoryview(body).nbytes
 
     def test_super_len_with_no_matches(self):
         """Ensure that objects without any length methods default to 0"""

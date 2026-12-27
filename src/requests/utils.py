@@ -166,7 +166,15 @@ def super_len(o: Any) -> int:
         # of latin-1 (iso-8859-1) like http.client.
         o = o.encode("utf-8")
 
-    if hasattr(o, "__len__"):
+    try:
+        total_length = memoryview(o).nbytes
+    except TypeError:
+        pass
+
+    if total_length is not None:
+        # Buffer objects can report len() in elements rather than bytes.
+        pass
+    elif hasattr(o, "__len__"):
         total_length = len(o)
 
     elif hasattr(o, "len"):

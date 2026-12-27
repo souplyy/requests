@@ -136,6 +136,12 @@ class TestRequests:
         req = requests.Request(method, httpbin(method.lower()), data="").prepare()
         assert req.headers["Content-Length"] == "0"
 
+    def test_typed_memoryview_content_length(self):
+        body = memoryview(b"abcdefgh").cast("I")
+        request = requests.Request("POST", "http://example.com", data=body).prepare()
+
+        assert request.headers["Content-Length"] == "8"
+
     def test_override_content_length(self, httpbin):
         headers = {"Content-Length": "not zero"}
         r = requests.Request("POST", httpbin("post"), headers=headers).prepare()
