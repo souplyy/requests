@@ -142,6 +142,11 @@ class TestRequests:
         assert "Content-Length" in r.headers
         assert r.headers["Content-Length"] == "not zero"
 
+    @pytest.mark.parametrize("params", (5, 3.14, True, object()))
+    def test_invalid_params_type_error_names_params(self, params):
+        with pytest.raises(TypeError, match="params must be"):
+            requests.Request("GET", "http://example.com", params=params).prepare()
+
     def test_path_is_not_double_encoded(self):
         request = requests.Request("GET", "http://0.0.0.0/get/test case").prepare()
 

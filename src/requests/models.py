@@ -550,6 +550,16 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
             params = to_native_string(params)
 
         if params is not None:
+            if (
+                not isinstance(params, (str, bytes))
+                and not _t.has_read(params)
+                and not hasattr(params, "__iter__")
+                and not hasattr(params, "items")
+            ):
+                raise TypeError(
+                    "params must be a dict, a list of tuples, or str/bytes, "
+                    f"not {type(params).__name__}"
+                )
             enc_params = self._encode_params(params)
         else:
             enc_params = ""
