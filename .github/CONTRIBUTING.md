@@ -7,6 +7,10 @@ as well as our [AI Policy](/.github/AI_POLICY.md).
 To get the greatest chance of helpful responses, please also observe the
 following additional notes.
 
+**Found a security vulnerability?** Please do not report it in a public
+issue. Follow our [security policy](/.github/SECURITY.md) to report it
+privately.
+
 ## Questions
 
 The GitHub issue tracker is for *bug reports* and *feature requests*. Please do
