@@ -208,6 +208,21 @@ class RequestsCookieJar(CookieJar, MutableMapping[str, str | None]):  # type: ig
 
     _policy: CookiePolicy
 
+    def _normalized_cookie_tuples(self, attrs_set):
+        # RFC 6265 recommends ignoring an empty Domain attribute instead of
+        # treating it as a specified domain. cookiejar would otherwise turn it
+        # into "." and reject the cookie as a domain mismatch.
+        attrs_set = [
+            cookie_attrs[:1]
+            + [
+                (key, value)
+                for key, value in cookie_attrs[1:]
+                if key.lower() != "domain" or value != ""
+            ]
+            for cookie_attrs in attrs_set
+        ]
+        return super()._normalized_cookie_tuples(attrs_set)
+
     def get(  # type: ignore[override]
         self,
         name: str,

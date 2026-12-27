@@ -428,6 +428,28 @@ class TestRequests:
         # Sending a request with cookies should not add cookies to the session
         assert not s.cookies
 
+    def test_empty_cookie_domain_attribute_is_ignored(self):
+        header = "SESSION_ID=12345678; domain=; path=/page; samesite=strict; httponly"
+        headers = mock.Mock()
+        headers.get_all.side_effect = lambda name, default=[]: (
+            [header] if name == "Set-Cookie" else default
+        )
+        request = requests.Request(
+            method="GET", url="http://localhost:1234/page"
+        ).prepare()
+        jar = requests.cookies.RequestsCookieJar()
+
+        jar.extract_cookies(
+            requests.cookies.MockResponse(headers),
+            requests.cookies.MockRequest(request),
+        )
+
+        assert len(jar) == 1
+        cookie = next(iter(jar))
+        assert cookie.name == "SESSION_ID"
+        assert cookie.value == "12345678"
+        assert not cookie.domain_specified
+
     def test_generic_cookiejar_works(self, httpbin):
         cj = cookielib.CookieJar()
         cookiejar_from_dict({"foo": "bar"}, cj)
