@@ -82,7 +82,7 @@ except AttributeError:
 
 
 class TestRequests:
-    digest_auth_algo = ("MD5", "SHA-256", "SHA-512")
+    digest_auth_algo = ("MD5", "SHA", "SHA-256", "SHA-512")
 
     def test_entry_points(self):
         requests.session
@@ -761,6 +761,22 @@ class TestRequests:
             s.auth = HTTPDigestAuth("user", "pass")
             r = s.get(url)
             assert r.status_code == 200
+
+    def test_digest_header_includes_query_string(self):
+        auth = HTTPDigestAuth("user", "pass")
+        auth.init_per_thread_state()
+        auth._thread_local.chal = {
+            "realm": "test-realm",
+            "nonce": "test-nonce",
+            "qop": "auth",
+            "algorithm": "MD5",
+        }
+
+        header = auth.build_digest_header(
+            "GET", "http://example.com/resource?foo=bar&baz=qux"
+        )
+
+        assert 'uri="/resource?foo=bar&baz=qux"' in header
 
     def test_DIGEST_AUTH_RETURNS_COOKIE(self, httpbin):
         for authtype in self.digest_auth_algo:
