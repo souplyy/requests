@@ -1018,6 +1018,8 @@ class Response:
                 chunk = cast("str | bytes", pending + chunk)
 
             if delimiter:
+                if isinstance(chunk, bytes) and isinstance(delimiter, str):
+                    delimiter = delimiter.encode()
                 lines = chunk.split(delimiter)  # type: ignore[arg-type]
             else:
                 lines = chunk.splitlines()

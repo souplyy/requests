@@ -2198,6 +2198,16 @@ class TestRequests:
         assert response.raw.closed
 
     @pytest.mark.xfail
+    def test_response_iter_lines_string_delimiter_with_bytes(self):
+        response = requests.Response()
+        response.status_code = 200
+        response.raw = io.BytesIO(b"line one\nline two\nline three")
+        response.encoding = None
+
+        lines = list(response.iter_lines(decode_unicode=True, delimiter="\n"))
+
+        assert lines == [b"line one", b"line two", b"line three"]
+
     def test_response_iter_lines_reentrant(self, httpbin):
         """Response.iter_lines() is not reentrant safe"""
         r = requests.get(httpbin("stream/4"), stream=True)
