@@ -136,6 +136,17 @@ class TestRequests:
         req = requests.Request(method, httpbin(method.lower()), data="").prepare()
         assert req.headers["Content-Length"] == "0"
 
+    def test_multipart_non_string_field_names(self):
+        request = requests.Request(
+            "POST",
+            "http://example.com",
+            data={1: "a"},
+            files={2: b"x"},
+        ).prepare()
+
+        assert b'name="1"' in request.body
+        assert b'name="2"' in request.body
+
     def test_override_content_length(self, httpbin):
         headers = {"Content-Length": "not zero"}
         r = requests.Request("POST", httpbin("post"), headers=headers).prepare()
