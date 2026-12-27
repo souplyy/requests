@@ -2646,6 +2646,35 @@ def test_json_encodes_as_bytes():
     assert isinstance(p.body, bytes)
 
 
+def test_multipart_overrides_session_content_type():
+    session = requests.Session()
+    session.headers["Content-Type"] = "application/json"
+    request = requests.Request(
+        "POST",
+        "http://example.com/",
+        files={"file": ("name.txt", io.BytesIO(b"contents"))},
+    )
+
+    prepared = session.prepare_request(request)
+
+    assert prepared.headers["Content-Type"].startswith("multipart/form-data; boundary=")
+
+
+def test_multipart_preserves_request_content_type():
+    session = requests.Session()
+    session.headers["Content-Type"] = "application/json"
+    request = requests.Request(
+        "POST",
+        "http://example.com/",
+        headers={"Content-Type": "multipart/related"},
+        files={"file": ("name.txt", io.BytesIO(b"contents"))},
+    )
+
+    prepared = session.prepare_request(request)
+
+    assert prepared.headers["Content-Type"] == "multipart/related"
+
+
 def test_requests_are_updated_each_time(httpbin):
     session = RedirectSession([303, 307])
     prep = requests.Request("POST", httpbin("post")).prepare()

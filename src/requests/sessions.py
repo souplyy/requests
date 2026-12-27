@@ -537,6 +537,17 @@ class Session(SessionRedirectMixin):
         if self.trust_env and not auth and not self.auth:
             auth = get_netrc_auth(url)
 
+        headers = merge_setting(
+            request.headers, self.headers, dict_class=CaseInsensitiveDict
+        )
+        if request.files and (
+            not request.headers
+            or "content-type" not in CaseInsensitiveDict(request.headers)
+        ):
+            # A multipart body must carry its generated boundary. A session-level
+            # Content-Type for another representation cannot apply to this body.
+            headers.pop("Content-Type", None)
+
         p = PreparedRequest()
         p.prepare(
             method=method.upper(),
@@ -544,9 +555,7 @@ class Session(SessionRedirectMixin):
             files=request.files,
             data=request.data,
             json=request.json,
-            headers=merge_setting(
-                request.headers, self.headers, dict_class=CaseInsensitiveDict
-            ),
+            headers=headers,
             params=merge_setting(request.params, self.params),
             auth=merge_setting(auth, self.auth),
             cookies=merged_cookies,
