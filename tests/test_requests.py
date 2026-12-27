@@ -1295,6 +1295,23 @@ class TestRequests:
         }
         assert r.links["next"]["rel"] == "next"
 
+    def test_cookie_with_port_443_stored_for_implicit_https_port(self):
+        from email.message import Message
+        from types import SimpleNamespace
+
+        from requests.cookies import extract_cookies_to_jar
+
+        message = Message()
+        message.add_header("Set-Cookie", "cookie=value; port=443")
+        response = SimpleNamespace(_original_response=SimpleNamespace(msg=message))
+        jar = requests.cookies.RequestsCookieJar()
+        request = requests.Request("GET", "https://localhost").prepare()
+
+        extract_cookies_to_jar(jar, request, response)
+
+        assert "cookie" in jar
+        assert next(iter(jar)).port == "443"
+
     def test_cookie_parameters(self):
         key = "some_cookie"
         value = "some_value"

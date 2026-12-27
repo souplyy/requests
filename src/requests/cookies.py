@@ -108,7 +108,14 @@ class MockRequest:
 
     @property
     def host(self) -> str:
-        return self.get_host()
+        host = self.get_host()
+        parsed = urlparse(self._r.url)
+        if parsed.scheme == "https" and parsed.port is None:
+            # http.cookiejar assumes port 80 when no port is present. Make the
+            # default HTTPS port explicit so RFC 2965 port-restricted cookies
+            # are evaluated against the actual request port.
+            return f"{host}:443"
+        return host
 
 
 class MockResponse:
