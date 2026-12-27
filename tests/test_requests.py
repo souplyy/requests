@@ -2544,7 +2544,8 @@ class TestTimeout:
         "timeout, error_text",
         (
             ((3, 4, 5), "(connect, read)"),
-            ("foo", "must be an int, float or None"),
+            ("foo", "(connect, read)"),
+            (True, "(connect, read)"),
         ),
     )
     def test_invalid_timeout(self, httpbin, timeout, error_text):

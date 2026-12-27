@@ -690,7 +690,13 @@ class HTTPAdapter(BaseAdapter):
         elif isinstance(timeout, TimeoutSauce):
             resolved_timeout = timeout
         else:
-            resolved_timeout = TimeoutSauce(connect=timeout, read=timeout)
+            try:
+                resolved_timeout = TimeoutSauce(connect=timeout, read=timeout)
+            except ValueError as err:
+                raise ValueError(
+                    f"Invalid timeout {timeout}. Pass a (connect, read) timeout tuple, "
+                    f"or a single float to set both timeouts to the same value."
+                ) from err
 
         try:
             resp = conn.urlopen(
