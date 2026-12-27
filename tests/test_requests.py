@@ -2535,10 +2535,9 @@ class TestMorselToCookieMaxAge:
 
 class TestTimeout:
     def test_stream_timeout(self, httpbin):
-        try:
+        with pytest.raises(requests.exceptions.Timeout) as exc_info:
             requests.get(httpbin("delay/10"), timeout=2.0)
-        except requests.exceptions.Timeout as e:
-            assert "Read timed out" in e.args[0].args[0]
+        assert "Read timed out" in exc_info.value.args[0].args[0]
 
     @pytest.mark.parametrize(
         "timeout, error_text",
