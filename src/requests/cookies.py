@@ -345,6 +345,17 @@ class RequestsCookieJar(CookieJar, MutableMapping[str, str | None]):  # type: ig
                 dictionary[cookie.name] = cookie.value
         return dictionary
 
+    def popitem(self) -> tuple[str, str | None]:
+        """Remove and return a cookie name-value pair from the jar.
+
+        ``MutableMapping.popitem`` cannot be used directly because this class's
+        iterator yields cookies rather than cookie names.
+        """
+        for cookie in iter(self):
+            self.clear(cookie.domain, cookie.path, cookie.name)
+            return cookie.name, cookie.value
+        raise KeyError("popitem(): cookie jar is empty")
+
     def __iter__(self) -> Iterator[Cookie]:  # type: ignore[override]
         """RequestCookieJar's __iter__ comes from CookieJar not MutableMapping."""
         return super().__iter__()

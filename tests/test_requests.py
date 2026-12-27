@@ -2513,6 +2513,16 @@ class TestMorselToCookieExpires:
         assert cookie.expires is None
 
 
+def test_cookiejar_popitem_removes_exact_cookie():
+    jar = requests.cookies.RequestsCookieJar()
+    jar.set("name", "value", domain="example.com", path="/path")
+
+    assert jar.popitem() == ("name", "value")
+    assert len(jar) == 0
+    with pytest.raises(KeyError):
+        jar.popitem()
+
+
 class TestMorselToCookieMaxAge:
     """Tests for morsel_to_cookie when morsel contains max-age."""
 
