@@ -39,6 +39,11 @@ class SupportsItems(Protocol[_KT_co, _VT_co]):
     def items(self) -> Iterable[tuple[_KT_co, _VT_co]]: ...
 
 
+def has_items(obj: Any) -> TypeIs[SupportsItems[Any, Any]]:
+    """Check if obj supports items, including __getattr__ based proxies."""
+    return isinstance(obj, SupportsItems) or hasattr(obj, "items")
+
+
 # These are needed at runtime for default_hooks() return type
 HookType: TypeAlias = Callable[["Response"], Any]
 HooksInputType: TypeAlias = Mapping[str, Iterable[HookType] | HookType]

@@ -42,7 +42,7 @@ from ._internal_utils import (  # noqa: F401
     HEADER_VALIDATORS,
     to_native_string,
 )
-from ._types import SupportsItems as _SupportsItems
+from ._types import has_items
 from .compat import (
     Mapping,
     bytes,
@@ -151,7 +151,7 @@ def dict_to_sequence(
 ) -> Iterable[tuple[Any, Any]]:
     """Returns an internal sequence dictionary update."""
 
-    if isinstance(d, _SupportsItems):
+    if has_items(d):
         return d.items()
 
     return d
@@ -407,7 +407,7 @@ def to_key_val_list(
     if isinstance(value, (str, bytes, bool, int)):
         raise ValueError("cannot encode objects that are not 2-tuples")
 
-    if isinstance(value, _SupportsItems):
+    if has_items(value):
         return list(value.items())
 
     return list(value)

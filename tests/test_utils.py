@@ -195,6 +195,25 @@ class TestToKeyValList:
     def test_valid(self, value, expected):
         assert to_key_val_list(value) == expected
 
+    def test_mapping_proxy_with_delegated_items(self):
+        class MappingProxy:
+            def __init__(self, data):
+                self._data = data
+
+            def __getattr__(self, name):
+                return getattr(self._data, name)
+
+            def __iter__(self):
+                return iter(self._data)
+
+            def __getitem__(self, key):
+                return self._data[key]
+
+            def __len__(self):
+                return len(self._data)
+
+        assert to_key_val_list(MappingProxy({"xy": "value"})) == [("xy", "value")]
+
     def test_invalid(self):
         with pytest.raises(ValueError):
             to_key_val_list("string")
