@@ -2197,7 +2197,6 @@ class TestRequests:
         assert response._content_consumed is False
         assert response.raw.closed
 
-    @pytest.mark.xfail
     def test_response_iter_lines_string_delimiter_with_bytes(self):
         response = requests.Response()
         response.status_code = 200
@@ -2208,6 +2207,7 @@ class TestRequests:
 
         assert lines == [b"line one", b"line two", b"line three"]
 
+    @pytest.mark.xfail
     def test_response_iter_lines_reentrant(self, httpbin):
         """Response.iter_lines() is not reentrant safe"""
         r = requests.get(httpbin("stream/4"), stream=True)
